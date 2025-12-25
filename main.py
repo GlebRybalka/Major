@@ -1,102 +1,116 @@
 import math
+import matplotlib.pyplot as plt
 
 
-def integer10():
+class Point_29:
     """
-    Integer10.
-    Дано тризначне додатне число.
-    Вивести спочатку його останню цифру (одиниці),
-    а потім — середню цифру (десятки).
+    Класс Point_29.
+    Описывает точку на плоскости с координатами (x, y).
     """
-    try:
-        n = int(input("Введіть тризначне додатне число: "))
-        if n < 100 or n > 999:
-            raise ValueError("Число не є тризначним додатним")
 
-        units = n % 10
-        tens = (n // 10) % 10
+    __count = 0  # переменная класса — количество созданных объектов
 
-        print("Остання цифра (одиниці):", units)
-        print("Середня цифра (десятки):", tens)
+    def __init__(self, x=0.0, y=0.0):
+        """
+        Конструктор с параметрами по умолчанию
+        """
+        self.__x = x if -100 <= x <= 100 else 0
+        self.__y = y if -100 <= y <= 100 else 0
+        Point_29.__count += 1
 
-    except ValueError as e:
-        print("Помилка:", e)
+    def __del__(self):
+        """
+        Деструктор
+        """
+        print("Объект Point_29 удалён")
 
+    # -------- getters --------
+    def get_x(self):
+        return self.__x
 
-def real_expression_38():
-    """
-    Завдання 38.
-    Обчислити значення виразу:
+    def get_y(self):
+        return self.__y
 
-        y = (3*cos^2(x)*sin^2(x + 27°) + (1/3)*log_4^2(|x + 0.7|))
-            ----------------------------------------------------
-                          2*e^(x^2 + 0.5)
+    # -------- setters --------
+    def set_x(self, x):
+        self.__x = x if -100 <= x <= 100 else 0
 
-    """
-    try:
-        x = float(input("Введіть значення x: "))
+    def set_y(self, y):
+        self.__y = y if -100 <= y <= 100 else 0
 
-        # Переведення градусів у радіани
-        x_rad = math.radians(x)
-        x_plus_27_rad = math.radians(x + 27)
+    # -------- class method --------
+    @classmethod
+    def get_count(cls):
+        """
+        Возвращает количество созданных объектов
+        """
+        return cls.__count
 
-        # Перевірка області визначення логарифма
-        if abs(x + 0.7) <= 0:
-            raise ValueError("Логарифм не визначений")
+    # -------- other methods --------
+    def move(self, dx, dy):
+        """
+        Сдвиг точки по x и y
+        """
+        self.set_x(self.__x + dx)
+        self.set_y(self.__y + dy)
 
-        numerator = (
-            3 * (math.cos(x_rad) ** 2) * (math.sin(x_plus_27_rad) ** 2)
-            + (1 / 3) * (math.log(abs(x + 0.7), 4) ** 2)
+    def distance_to(self, other):
+        """
+        Расстояние до другой точки
+        """
+        return math.sqrt(
+            (self.__x - other.get_x()) ** 2 +
+            (self.__y - other.get_y()) ** 2
         )
 
-        denominator = 2 * math.exp(x ** 2 + 0.5)
 
-        y = numerator / denominator
-
-        print("Значення y =", y)
-
-    except ValueError as e:
-        print("Помилка:", e)
-
-
-def boolean18():
-    """
-    Boolean18.
-    Перевірити істинність висловлювання:
-    «Серед трьох даних цілих чисел є хоча б одна пара співпадаючих».
-    """
-    try:
-        a = int(input("Введіть перше ціле число: "))
-        b = int(input("Введіть друге ціле число: "))
-        c = int(input("Введіть третє ціле число: "))
-
-        result = (a == b) or (a == c) or (b == c)
-
-        print("Результат:", result)
-
-    except ValueError:
-        print("Помилка: введено неціле число")
-
-
+# ================== ЗАДАНИЕ 2 (вариант 7) ==================
 def main():
     """
-    Головна функція запуску програми
+    Основной сценарий работы с объектами
     """
-    print("Оберіть завдання:")
-    print("1 — Integer10")
-    print("2 — Математичний вираз (№38)")
-    print("3 — Boolean18")
 
-    choice = input("Ваш вибір: ")
+    # Создание списка из трёх точек
+    points = [
+        Point_29(10, 10),
+        Point_29(20, 15),
+        Point_29(5, 5)
+    ]
 
-    if choice == "1":
-        integer10()
-    elif choice == "2":
-        real_expression_38()
-    elif choice == "3":
-        boolean18()
-    else:
-        print("Невірний вибір")
+    print("Количество созданных точек:", Point_29.get_count())
+
+    # Расстояние между первой и второй точкой
+    dist = points[0].distance_to(points[1])
+    print("Расстояние между первой и второй точкой:", dist)
+
+    # Визуализация ДО изменения
+    x_before = [p.get_x() for p in points]
+    y_before = [p.get_y() for p in points]
+
+    # Переместить третью точку на 25 вправо
+    points[2].move(25, 0)
+
+    # Визуализация ПОСЛЕ изменения
+    x_after = [p.get_x() for p in points]
+    y_after = [p.get_y() for p in points]
+
+    # Построение графика
+    plt.figure(figsize=(6, 6))
+    plt.scatter(x_before, y_before, label="До змін")
+    plt.scatter(x_after, y_after, label="Після змін")
+    plt.axhline(0)
+    plt.axvline(0)
+    plt.grid(True)
+    plt.legend()
+    plt.title("Візуалізація точок (Point_29)")
+    plt.show()
+
+    # Задание 4 — сохранение в файл (вариант 29 — непарный)
+    with open("points.txt", "w", encoding="utf-8") as file:
+        for i, p in enumerate(points, start=1):
+            file.write(f"{i}: {p.get_x()} {p.get_y()}\n")
+
+    print("Координати збережено у файл points.txt")
 
 
 if __name__ == "__main__":
