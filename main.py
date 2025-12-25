@@ -1,123 +1,125 @@
+import numpy as np
 import math
 
 
-def task1_variant17():
+# =========================
+# ЗАВДАННЯ 1 (Варіант 29)
+# =========================
+
+def deg_to_rad(D):
     """
-    Задание 1, вариант 17.
-    Даны три действительных числа A, B, C.
-    Если они упорядочены по возрастанию или убыванию —
-    удвоить их, иначе заменить каждое число на противоположное.
+    Переводить кут з градусів у радіани.
+    D — дійсне число, 0 ≤ D ≤ 360
     """
-    try:
-        a = float(input("Введите A: "))
-        b = float(input("Введите B: "))
-        c = float(input("Введите C: "))
-
-        if (a < b < c) or (a > b > c):
-            a *= 2
-            b *= 2
-            c *= 2
-        else:
-            a = -a
-            b = -b
-            c = -c
-
-        print("Результат:", a, b, c)
-
-    except ValueError:
-        print("Ошибка ввода данных")
+    if not (0 <= D <= 360):
+        raise ValueError("Кут повинен бути в межах [0, 360]")
+    return D * math.pi / 180
 
 
-def task2_variant15():
+def process_angles(angle_list):
     """
-    Задание 2, вариант 15.
-    Подсчитать количество точек, попадающих в область:
-    x >= 0, y >= 0 и x^2 + y^2 <= 1
+    Приймає список кутів у градусах,
+    повертає список кутів у радіанах
+    """
+    return [deg_to_rad(d) for d in angle_list]
+
+
+def task1_runner():
+    """
+    Ввід, обчислення та вивід результатів (без параметрів)
     """
     try:
-        n = int(input("Введите количество точек: "))
-        count = 0
-
+        n = int(input("Скільки кутів ввести? "))
+        angles = []
         for i in range(n):
-            x = float(input(f"x{i+1}: "))
-            y = float(input(f"y{i+1}: "))
+            d = float(input(f"Кут {i + 1}: "))
+            angles.append(d)
 
-            if x >= 0 and y >= 0 and (x ** 2 + y ** 2 <= 1):
-                count += 1
+        result = process_angles(angles)
 
-        print("Количество точек в области:", count)
+        print("\nРезультат (радіани):")
+        for r in result:
+            print(r)
 
-    except ValueError:
-        print("Ошибка ввода данных")
+    except Exception as e:
+        print("Помилка:", e)
 
 
-def task3_variant17():
+# =========================
+# ЗАВДАННЯ 2 (Варіант 7)
+# =========================
+
+def matrix_processing(filename):
     """
-    Задание 3, вариант 17.
-    Исследование ряда:
-    sum (2^n * (n-1)!) / n^n
+    Внутрішня функція.
+    Зчитує матрицю з файлу.
+    Повертає:
+    - список (min, max) для кожного рядка
+    - відсортовану матрицю
+    """
+    matrix = np.loadtxt(filename)
+    if matrix.ndim != 2:
+        raise ValueError("Файл повинен містити двовимірну матрицю")
+
+    row_stats = []
+    diffs = []
+
+    for row in matrix:
+        mn = np.min(row)
+        mx = np.max(row)
+        row_stats.append((mn, mx))
+        diffs.append(mx - mn)
+
+    # сортування рядків за зростанням (max - min)
+    sorted_indices = np.argsort(diffs)
+    sorted_matrix = matrix[sorted_indices]
+
+    return row_stats, sorted_matrix
+
+
+def task2_runner():
+    """
+    Зовнішня функція (без параметрів)
     """
     try:
-        eps = 1e-6
-        g = 1e4
-        s = 0
-        n = 1
+        filename = input("Введіть ім'я файлу з матрицею: ")
 
-        while True:
-            term = (2 ** n * math.factorial(n - 1)) / (n ** n)
-            s += term
+        stats, sorted_matrix = matrix_processing(filename)
 
-            if abs(term) < eps:
-                print("Ряд сходится")
-                break
+        print("\nМінімум і максимум у кожному рядку:")
+        for i, (mn, mx) in enumerate(stats):
+            print(f"Рядок {i + 1}: min = {mn}, max = {mx}")
 
-            if abs(term) > g:
-                print("Ряд расходится")
-                break
+        print("\nВідсортована матриця:")
+        print(sorted_matrix)
 
-            n += 1
-
-        print("Сумма ряда:", s)
-        print("Количество итераций:", n)
-
-    except OverflowError:
-        print("Переполнение при вычислениях")
+    except Exception as e:
+        print("Помилка:", e)
 
 
 
 
+from functions import task1_runner, task2_runner
 
-from module_tasks import (
-    task1_variant17,
-    task2_variant15,
-    task3_variant17
-)
-
-
-def menu():
-    """
-    Циклическое меню выполнения заданий
-    """
+def main():
     while True:
-        print("\nМЕНЮ")
-        print("1 — Задание 1 (вариант 17)")
-        print("2 — Задание 2 (вариант 15)")
-        print("3 — Задание 3 (вариант 17)")
-        print("0 — Выход")
+        print("\nОберіть завдання:")
+        print("1 — Завдання 1 (DegToRad)")
+        print("2 — Завдання 2 (Матриця)")
+        print("0 — Вихід")
 
-        choice = input("Выберите пункт: ")
+        choice = input("Ваш вибір: ")
 
         if choice == "1":
-            task1_variant17()
+            task1_runner()
         elif choice == "2":
-            task2_variant15()
-        elif choice == "3":
-            task3_variant17()
+            task2_runner()
         elif choice == "0":
+            print("Завершення роботи.")
             break
         else:
-            print("Неверный выбор")
+            print("Невірний вибір!")
 
 
 if __name__ == "__main__":
-    menu()
+    main()
