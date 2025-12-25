@@ -1,102 +1,124 @@
+import numpy as np
 import math
 
 
-def integer10():
+# =========================
+# ЗАВДАННЯ 1 (Варіант 29)
+# =========================
+
+def deg_to_rad(D):
     """
-    Integer10.
-    Дано тризначне додатне число.
-    Вивести спочатку його останню цифру (одиниці),
-    а потім — середню цифру (десятки).
+    Переводить кут з градусів у радіани.
+    D — дійсне число, 0 ≤ D ≤ 360
+    """
+    if not (0 <= D <= 360):
+        raise ValueError("Кут повинен бути в межах [0, 360]")
+    return D * math.pi / 180
+
+
+def process_angles(angle_list):
+    """
+    Приймає список кутів у градусах,
+    повертає список кутів у радіанах
+    """
+    return [deg_to_rad(d) for d in angle_list]
+
+
+def task1_runner():
+    """
+    Ввід, обчислення та вивід результатів (без параметрів)
     """
     try:
-        n = int(input("Введіть тризначне додатне число: "))
-        if n < 100 or n > 999:
-            raise ValueError("Число не є тризначним додатним")
+        n = int(input("Скільки кутів ввести? "))
+        angles = []
+        for i in range(n):
+            d = float(input(f"Кут {i + 1}: "))
+            angles.append(d)
 
-        units = n % 10
-        tens = (n // 10) % 10
+        result = process_angles(angles)
 
-        print("Остання цифра (одиниці):", units)
-        print("Середня цифра (десятки):", tens)
+        print("\nРезультат (радіани):")
+        for r in result:
+            print(r)
 
-    except ValueError as e:
+    except Exception as e:
         print("Помилка:", e)
 
 
-def real_expression_38():
+# =========================
+# ЗАВДАННЯ 2 (Варіант 7)
+# =========================
+
+def matrix_processing(filename):
     """
-    Завдання 38.
-    Обчислити значення виразу:
+    Внутрішня функція.
+    Зчитує матрицю з файлу.
+    Повертає:
+    - список (min, max) для кожного рядка
+    - відсортовану матрицю
+    """
+    matrix = np.loadtxt(filename)
+    if matrix.ndim != 2:
+        raise ValueError("Файл повинен містити двовимірну матрицю")
 
-        y = (3*cos^2(x)*sin^2(x + 27°) + (1/3)*log_4^2(|x + 0.7|))
-            ----------------------------------------------------
-                          2*e^(x^2 + 0.5)
+    row_stats = []
+    diffs = []
 
+    for row in matrix:
+        mn = np.min(row)
+        mx = np.max(row)
+        row_stats.append((mn, mx))
+        diffs.append(mx - mn)
+
+    # сортування рядків за зростанням (max - min)
+    sorted_indices = np.argsort(diffs)
+    sorted_matrix = matrix[sorted_indices]
+
+    return row_stats, sorted_matrix
+
+
+def task2_runner():
+    """
+    Зовнішня функція (без параметрів)
     """
     try:
-        x = float(input("Введіть значення x: "))
+        filename = input("Введіть ім'я файлу з матрицею: ")
 
-        # Переведення градусів у радіани
-        x_rad = math.radians(x)
-        x_plus_27_rad = math.radians(x + 27)
+        stats, sorted_matrix = matrix_processing(filename)
 
-        # Перевірка області визначення логарифма
-        if abs(x + 0.7) <= 0:
-            raise ValueError("Логарифм не визначений")
+        print("\nМінімум і максимум у кожному рядку:")
+        for i, (mn, mx) in enumerate(stats):
+            print(f"Рядок {i + 1}: min = {mn}, max = {mx}")
 
-        numerator = (
-            3 * (math.cos(x_rad) ** 2) * (math.sin(x_plus_27_rad) ** 2)
-            + (1 / 3) * (math.log(abs(x + 0.7), 4) ** 2)
-        )
+        print("\nВідсортована матриця:")
+        print(sorted_matrix)
 
-        denominator = 2 * math.exp(x ** 2 + 0.5)
-
-        y = numerator / denominator
-
-        print("Значення y =", y)
-
-    except ValueError as e:
+    except Exception as e:
         print("Помилка:", e)
 
 
-def boolean18():
-    """
-    Boolean18.
-    Перевірити істинність висловлювання:
-    «Серед трьох даних цілих чисел є хоча б одна пара співпадаючих».
-    """
-    try:
-        a = int(input("Введіть перше ціле число: "))
-        b = int(input("Введіть друге ціле число: "))
-        c = int(input("Введіть третє ціле число: "))
 
-        result = (a == b) or (a == c) or (b == c)
 
-        print("Результат:", result)
-
-    except ValueError:
-        print("Помилка: введено неціле число")
-
+from functions import task1_runner, task2_runner
 
 def main():
-    """
-    Головна функція запуску програми
-    """
-    print("Оберіть завдання:")
-    print("1 — Integer10")
-    print("2 — Математичний вираз (№38)")
-    print("3 — Boolean18")
+    while True:
+        print("\nОберіть завдання:")
+        print("1 — Завдання 1 (DegToRad)")
+        print("2 — Завдання 2 (Матриця)")
+        print("0 — Вихід")
 
-    choice = input("Ваш вибір: ")
+        choice = input("Ваш вибір: ")
 
-    if choice == "1":
-        integer10()
-    elif choice == "2":
-        real_expression_38()
-    elif choice == "3":
-        boolean18()
-    else:
-        print("Невірний вибір")
+        if choice == "1":
+            task1_runner()
+        elif choice == "2":
+            task2_runner()
+        elif choice == "0":
+            print("Завершення роботи.")
+            break
+        else:
+            print("Невірний вибір!")
 
 
 if __name__ == "__main__":
