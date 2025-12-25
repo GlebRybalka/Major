@@ -1,117 +1,123 @@
 import math
-import matplotlib.pyplot as plt
 
 
-class Point_29:
+def task1_variant17():
     """
-    Класс Point_29.
-    Описывает точку на плоскости с координатами (x, y).
+    Задание 1, вариант 17.
+    Даны три действительных числа A, B, C.
+    Если они упорядочены по возрастанию или убыванию —
+    удвоить их, иначе заменить каждое число на противоположное.
     """
+    try:
+        a = float(input("Введите A: "))
+        b = float(input("Введите B: "))
+        c = float(input("Введите C: "))
 
-    __count = 0  # переменная класса — количество созданных объектов
+        if (a < b < c) or (a > b > c):
+            a *= 2
+            b *= 2
+            c *= 2
+        else:
+            a = -a
+            b = -b
+            c = -c
 
-    def __init__(self, x=0.0, y=0.0):
-        """
-        Конструктор с параметрами по умолчанию
-        """
-        self.__x = x if -100 <= x <= 100 else 0
-        self.__y = y if -100 <= y <= 100 else 0
-        Point_29.__count += 1
+        print("Результат:", a, b, c)
 
-    def __del__(self):
-        """
-        Деструктор
-        """
-        print("Объект Point_29 удалён")
-
-    # -------- getters --------
-    def get_x(self):
-        return self.__x
-
-    def get_y(self):
-        return self.__y
-
-    # -------- setters --------
-    def set_x(self, x):
-        self.__x = x if -100 <= x <= 100 else 0
-
-    def set_y(self, y):
-        self.__y = y if -100 <= y <= 100 else 0
-
-    # -------- class method --------
-    @classmethod
-    def get_count(cls):
-        """
-        Возвращает количество созданных объектов
-        """
-        return cls.__count
-
-    # -------- other methods --------
-    def move(self, dx, dy):
-        """
-        Сдвиг точки по x и y
-        """
-        self.set_x(self.__x + dx)
-        self.set_y(self.__y + dy)
-
-    def distance_to(self, other):
-        """
-        Расстояние до другой точки
-        """
-        return math.sqrt(
-            (self.__x - other.get_x()) ** 2 +
-            (self.__y - other.get_y()) ** 2
-        )
+    except ValueError:
+        print("Ошибка ввода данных")
 
 
-# ================== ЗАДАНИЕ 2 (вариант 7) ==================
-def main():
+def task2_variant15():
     """
-    Основной сценарий работы с объектами
+    Задание 2, вариант 15.
+    Подсчитать количество точек, попадающих в область:
+    x >= 0, y >= 0 и x^2 + y^2 <= 1
     """
+    try:
+        n = int(input("Введите количество точек: "))
+        count = 0
 
-    # Создание списка из трёх точек
-    points = [
-        Point_29(10, 10),
-        Point_29(20, 15),
-        Point_29(5, 5)
-    ]
+        for i in range(n):
+            x = float(input(f"x{i+1}: "))
+            y = float(input(f"y{i+1}: "))
 
-    print("Количество созданных точек:", Point_29.get_count())
+            if x >= 0 and y >= 0 and (x ** 2 + y ** 2 <= 1):
+                count += 1
 
-    # Расстояние между первой и второй точкой
-    dist = points[0].distance_to(points[1])
-    print("Расстояние между первой и второй точкой:", dist)
+        print("Количество точек в области:", count)
 
-    # Визуализация ДО изменения
-    x_before = [p.get_x() for p in points]
-    y_before = [p.get_y() for p in points]
+    except ValueError:
+        print("Ошибка ввода данных")
 
-    # Переместить третью точку на 25 вправо
-    points[2].move(25, 0)
 
-    # Визуализация ПОСЛЕ изменения
-    x_after = [p.get_x() for p in points]
-    y_after = [p.get_y() for p in points]
+def task3_variant17():
+    """
+    Задание 3, вариант 17.
+    Исследование ряда:
+    sum (2^n * (n-1)!) / n^n
+    """
+    try:
+        eps = 1e-6
+        g = 1e4
+        s = 0
+        n = 1
 
-    # Построение графика
-    plt.figure(figsize=(6, 6))
-    plt.scatter(x_before, y_before, label="До змін")
-    plt.scatter(x_after, y_after, label="Після змін")
-    plt.axhline(0)
-    plt.axvline(0)
-    plt.grid(True)
-    plt.legend()
-    plt.title("Візуалізація точок (Point_29)")
-    plt.show()
+        while True:
+            term = (2 ** n * math.factorial(n - 1)) / (n ** n)
+            s += term
 
-    # Задание 4 — сохранение в файл (вариант 29 — непарный)
-    with open("points.txt", "w", encoding="utf-8") as file:
-        for i, p in enumerate(points, start=1):
-            file.write(f"{i}: {p.get_x()} {p.get_y()}\n")
+            if abs(term) < eps:
+                print("Ряд сходится")
+                break
 
-    print("Координати збережено у файл points.txt")
+            if abs(term) > g:
+                print("Ряд расходится")
+                break
+
+            n += 1
+
+        print("Сумма ряда:", s)
+        print("Количество итераций:", n)
+
+    except OverflowError:
+        print("Переполнение при вычислениях")
+
+
+
+
+
+from module_tasks import (
+    task1_variant17,
+    task2_variant15,
+    task3_variant17
+)
+
+
+def menu():
+    """
+    Циклическое меню выполнения заданий
+    """
+    while True:
+        print("\nМЕНЮ")
+        print("1 — Задание 1 (вариант 17)")
+        print("2 — Задание 2 (вариант 15)")
+        print("3 — Задание 3 (вариант 17)")
+        print("0 — Выход")
+
+        choice = input("Выберите пункт: ")
+
+        if choice == "1":
+            task1_variant17()
+        elif choice == "2":
+            task2_variant15()
+        elif choice == "3":
+            task3_variant17()
+        elif choice == "0":
+            break
+        else:
+            print("Неверный выбор")
 
 
 if __name__ == "__main__":
-    main()
+    menu()
